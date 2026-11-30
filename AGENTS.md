@@ -82,7 +82,13 @@
 - **Window の Title について**: WinUI 3 の `Window` 要素は `x:Uid` による `Title` 設定をサポートしていません（ビルドエラーになります）。ウィンドウタイトルはコードビハインドで `IStringProvider` を使用して `this.Title` に代入してください。
 - ViewModel やサービス内でローカライズ文字列が必要な場合は、`IStringProvider` をコンストラクタで注入して使用すること。
 
-### 4.9 作業完了前の検証 (必須)
+### 4.9 Packaged / Unpackaged 両対応
+- 本テンプレートは Packaged (MSIX) および Unpackaged (`Debug-Unpackaged` / `Release-Unpackaged`) の両構成をサポートしています。
+- `Windows.Storage.ApplicationData.Current` や `Windows.ApplicationModel.Package.Current` など、パッケージ ID に依存する Packaged 専用 API への直接依存を避けること。
+- 言語設定（`PrimaryLanguageOverride`）など Packaged と Unpackaged で挙動や使用する API に差異が出る箇所は、`#if UNPACKAGED` プリプロセッサディレクティブで分岐すること。
+- アセットファイルのパス参照には `AppContext.BaseDirectory`（例: `Path.Combine(AppContext.BaseDirectory, "Assets", ...)`）を使用し、設定やログなどのデータ保存先には `FilePathConstants`（`%AppData%` ベース）を使用すること。
+
+### 4.10 作業完了前の検証 (必須)
 作業を終了する前に、必ず以下を実行し、エラー・警告・テスト失敗・フォーマット違反がすべてゼロであることを確認すること：
 1. `dotnet build`
 2. `dotnet test`

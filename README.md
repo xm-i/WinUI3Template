@@ -27,7 +27,10 @@
 6. **多言語対応 (i18n)**
    - WinUI 3 の `x:Uid`（XAML 側）と `IStringProvider`（ロジック・ViewModel 側）による日・英完全ローカライズ。
 7. **構造化ロギング (Serilog)**
-   - ファイルローリングログ（`%LocalAppData%/AppTemplate/logs/`）およびデバッグ出力（Visual Studio 出力ウィンドウ）に初期化済み。
+   - ファイルローリングログ（`%AppData%/AppTemplate/log/`）およびデバッグ出力（Visual Studio 出力ウィンドウ）に初期化済み。
+8. **Packaged (MSIX) / Unpackaged 両対応**
+   - `Debug` / `Release`（Packaged）および `Debug-Unpackaged` / `Release-Unpackaged`（Unpackaged）のビルド構成を用意。
+   - Unpackaged 発行時も既定で Windows App Runtime 同梱（自己完結）に対応しており、ランタイム非依存の配布が可能です。
 
 ---
 
@@ -72,15 +75,37 @@ git submodule update --init --recursive
 
 ### ソリューションのビルドとテスト
 ```bash
-# x64 ビルド
+# Packaged ビルド (x64 / ARM64)
 dotnet build AppTemplate.slnx -p:Platform=x64
-
-# ARM64 ビルド
 dotnet build AppTemplate.slnx -p:Platform=ARM64
+
+# Unpackaged ビルド (x64)
+dotnet build AppTemplate.slnx -c Debug-Unpackaged -p:Platform=x64
+dotnet build AppTemplate.slnx -c Release-Unpackaged -p:Platform=x64
 
 # 単体テストの実行
 dotnet test AppTemplate.slnx
 ```
+
+### Visual Studio での Unpackaged デバッグ
+- ソリューション構成を `Debug-Unpackaged` に切り替えます。
+- スタートアッププロジェクトのデバッグプロファイルで **`AppTemplate (Unpackaged)`** を選択して実行します。
+
+### Unpackaged アプリの発行 (Publish)
+既定で Windows App Runtime 同梱（自己完結）・ReadyToRun 有効で発行されます：
+
+```bash
+# x64 発行（既定の PublishProfiles/win-x64-unpackaged.pubxml を使用）
+dotnet publish AppTemplate\AppTemplate.csproj -c Release-Unpackaged -p:Platform=x64
+
+# ARM64 発行
+dotnet publish AppTemplate\AppTemplate.csproj -c Release-Unpackaged -p:Platform=ARM64
+
+# 任意の出力先ディレクトリを指定して発行
+dotnet publish AppTemplate\AppTemplate.csproj -c Release-Unpackaged -p:Platform=x64 -o <出力先パス>
+```
+
+> **補足**: 配布先に Windows App Runtime がインストール済みで、ランタイム非同梱（フレームワーク依存）にしたい場合は `-p:WindowsAppSDKSelfContained=false` を指定してください。
 
 ---
 

@@ -16,6 +16,7 @@ public static class Program {
 	/// <param name="args">コマンドライン引数</param>
 	[STAThread]
 	public static void Main(string[] args) {
+		WinRT.ComWrappersSupport.InitializeComWrappers();
 		XamlCheckProcessRequirements();
 
 		Application.Start(static (p) => {
